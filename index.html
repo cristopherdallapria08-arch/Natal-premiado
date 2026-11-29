@@ -160,24 +160,6 @@ h1{background:linear-gradient(90deg,#b8860b,#ffd76a,#fff6c2,#ffd76a,#b8860b);bac
 })();
 </script>
 
-<style>
-#vbg{filter:saturate(1.1) brightness(.75)}
-#treno{position:fixed;top:60px;left:0;z-index:4;width:clamp(120px,18vw,300px);pointer-events:none;filter:drop-shadow(0 8px 18px #000a);animation:voar 32s linear infinite;transform:translateX(-340px)}
-@keyframes voar{0%{transform:translateX(-340px) translateY(0)}35%{transform:translateX(calc(100vw + 340px)) translateY(-40px)}100%{transform:translateX(calc(100vw + 340px))}}
-.arv{position:fixed;bottom:0;z-index:0;height:min(70vh,640px);pointer-events:none;display:none;filter:drop-shadow(0 0 30px #0009);transform-origin:bottom center}
-#arvE{left:-30px;animation:balE 6s ease-in-out infinite alternate}
-#arvD{right:-30px;animation:balD 6s ease-in-out infinite alternate}
-@keyframes balE{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
-@keyframes balD{from{transform:scaleX(-1) rotate(-1.2deg)}to{transform:scaleX(-1) rotate(1.2deg)}}
-@media(min-width:1180px){.arv{display:block}}
-</style>
-<script>
-(()=>{const M={treno:'treno.png',arvore:'arvore.png'},d=document,b=d.body;
- const add=(id,src,cls)=>{const i=d.createElement('img');i.id=id;i.src=src;if(cls)i.className=cls;i.onerror=()=>i.remove();b.appendChild(i)};
- add('treno',M.treno);add('arvE',M.arvore,'arv');add('arvD',M.arvore,'arv');
-})();
-</script>
-
 /* Natal Premiado — decoração animada: neve, presentes caindo, árvores enfeitadas e trenó.
    Não usa imagens: tudo é desenhado em código. Basta incluir no index.html:
    <script src="natal-decor.js" defer></script> */
