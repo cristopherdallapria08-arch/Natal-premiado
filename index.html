@@ -95,3 +95,51 @@ function dismiss(){try{localStorage.removeItem('rifa_natal_pedido')}catch(e){}pe
 paint();load().then(()=>{const o=stored();if(o&&!o.claimed&&Date.now()<o.exp){ord=o;open_()}pend()});
 setInterval(load,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script></body></html>
+
+<style>
+body{padding-top:34px}
+#lights{position:fixed;top:0;left:0;right:0;height:30px;display:flex;justify-content:space-around;z-index:6;pointer-events:none;background:linear-gradient(#000a,transparent)}
+#lights::before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:#222}
+#lights i{width:10px;height:15px;margin-top:6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:currentColor;box-shadow:0 0 12px 4px currentColor;animation:tw 1.6s infinite ease-in-out}
+#lights i:nth-child(4n+1){color:#ff3b3b}#lights i:nth-child(4n+2){color:#ffd23f}#lights i:nth-child(4n+3){color:#3bff7a}#lights i:nth-child(4n){color:#4db8ff}
+#lights i:nth-child(3n){animation-delay:.5s}#lights i:nth-child(5n){animation-delay:1s}
+@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+.side{position:fixed;top:40px;bottom:10px;width:110px;z-index:1;pointer-events:none;display:none;flex-direction:column;justify-content:space-around;align-items:center}
+.side.l{left:6px}.side.r{right:6px}
+.side span{font-size:3.2rem;filter:drop-shadow(0 0 14px #f5c54288);animation:sway 3.4s ease-in-out infinite}
+.side span:nth-child(odd){font-size:4.4rem}.side span:nth-child(2n){animation-delay:.7s}.side span:nth-child(3n){animation-delay:1.4s}
+@keyframes sway{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-12px)}}
+@media(min-width:1260px){.side{display:flex}}
+#sl{position:fixed;top:36px;left:0;z-index:4;font-size:2.3rem;white-space:nowrap;pointer-events:none;animation:fly 30s linear infinite;transform:translateX(-320px)}
+@keyframes fly{0%{transform:translateX(-320px)}35%,100%{transform:translateX(calc(100vw + 320px))}}
+h1{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 8px #f5c54288,0 2px 12px #0008}to{text-shadow:0 0 26px #f5c542,0 0 54px #ff7a00aa}}
+.price{background:linear-gradient(110deg,#c1121f 30%,#ff6b6b 50%,#c1121f 70%);background-size:200% 100%;animation:sh 2.5s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+header.card{box-shadow:0 0 34px #f5c54233;animation:pl 3s ease-in-out infinite alternate}
+@keyframes pl{to{box-shadow:0 0 50px #f5c54266}}
+.prize{transition:transform .2s}.prize:hover{transform:translateY(-6px) scale(1.03)}
+.prize .im{animation:bob 2.6s ease-in-out infinite}.prize:nth-child(2) .im{animation-delay:.5s}.prize:nth-child(3) .im{animation-delay:1s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.n{transition:transform .12s,box-shadow .12s}
+.n:not(.r):not(.p):hover{transform:scale(1.18);box-shadow:0 0 12px #f5c542;position:relative;z-index:1}
+#buy:not(:disabled){animation:bp 1.8s infinite}
+@keyframes bp{50%{box-shadow:0 0 0 9px #f5c54233}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script>
+(()=>{
+ const d=document,b=d.body;
+ const L=d.createElement('div');L.id='lights';L.innerHTML='<i></i>'.repeat(innerWidth<700?14:36);b.appendChild(L);
+ const mk=(c,t)=>{const s=d.createElement('div');s.className='side '+c;s.innerHTML=t.map(e=>'<span>'+e+'</span>').join('');b.appendChild(s)};
+ mk('l',['🎄','⛄','🎁','🔔','🎄']);mk('r',['🎄','🦌','🎁','⭐','🎄']);
+ const S=d.createElement('div');S.id='sl';S.textContent='🎅🛷🦌🦌';b.appendChild(S);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=d.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3';b.appendChild(c);
+ const x=c.getContext('2d');let W,H;const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+ const F=Array.from({length:innerWidth<700?40:90},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3.2,v:.4+Math.random()*1.1,a:Math.random()*6.28}));
+ (function f(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();
+  for(const s of F){s.y+=s.v;s.a+=.01;s.x+=Math.sin(s.a)*.6;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}x.moveTo(s.x+s.r,s.y);x.arc(s.x,s.y,s.r,0,6.283)}
+  x.fill();requestAnimationFrame(f)})();
+})();
+</script>
