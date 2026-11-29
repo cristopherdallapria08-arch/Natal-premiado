@@ -97,81 +97,65 @@ setInterval(load,8000);document.addEventListener('visibilitychange',()=>{if(!doc
 </script></body></html>
 
 <style>
-body{background:#06121f!important;padding-top:34px}
+body{background:radial-gradient(ellipse at 15% 8%,#1c4d38 0,transparent 55%),radial-gradient(ellipse at 88% 88%,#5c1020 0,transparent 55%),#060d0b!important;padding-top:34px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 50%,#000b 100%)}
 .w{position:relative;z-index:1}
-.card{background:rgba(8,22,34,.66)!important;backdrop-filter:blur(3px)}
-#cena{position:fixed;inset:0;z-index:0;pointer-events:none}
-#cena svg{width:100%;height:100%;display:block}
-#voo{position:fixed;left:0;right:0;top:0;height:42vh;z-index:2;pointer-events:none;filter:drop-shadow(0 0 8px #ffb703)}
-#voo svg{width:100%;height:100%;display:block}
-.st{animation:tws 3s ease-in-out infinite}
-@keyframes tws{0%,100%{opacity:.25}50%{opacity:1}}
-.lua{animation:glo 5s ease-in-out infinite alternate}
-@keyframes glo{to{opacity:.55}}
-.run{animation:corre 26s linear infinite;animation-delay:var(--dl,0s);transform:translateX(-300px)}
-@keyframes corre{0%{transform:translateX(-300px)}70%,100%{transform:translateX(var(--d))}}
-.bob{animation:bob .5s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translateY(-5px)}}
-.pe{transform-box:fill-box;transform-origin:50% 0;animation:trot .5s ease-in-out infinite alternate}
-.pe.b{animation-direction:alternate-reverse}
-@keyframes trot{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
-.nariz{animation:nz 1s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #f22)}
-@keyframes nz{from{opacity:.5}to{opacity:1}}
+.card{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 10px 40px #0009,inset 0 1px 0 #fff3}
+#bk{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
+#bk i{position:absolute;border-radius:50%;filter:blur(7px);opacity:.3;animation:drift linear infinite alternate,pulso ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(70px,-110px)}}
+@keyframes pulso{to{opacity:.07}}
+#vbg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.8;pointer-events:none}
+.foto{position:fixed;bottom:76px;z-index:2;pointer-events:none;width:clamp(110px,15vw,250px);display:none;filter:drop-shadow(0 10px 22px #000c)}
+#papai{right:10px;animation:flut 4s ease-in-out infinite}
+#pres{left:10px;animation:flut 5s ease-in-out infinite reverse}
+@keyframes flut{50%{transform:translateY(-14px) rotate(1.5deg)}}
+@media(min-width:1180px){.foto{display:block}}
 #lights{position:fixed;top:0;left:0;right:0;height:30px;display:flex;justify-content:space-around;z-index:6;pointer-events:none;background:linear-gradient(#000a,transparent)}
 #lights::before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:#222}
-#lights i{width:10px;height:15px;margin-top:6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:currentColor;box-shadow:0 0 12px 4px currentColor;animation:tw 1.6s infinite ease-in-out}
+#lights i{position:relative;width:10px;height:15px;margin-top:6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:currentColor;box-shadow:0 0 14px 5px currentColor;animation:tw 1.6s infinite ease-in-out}
+#lights i::after{content:"";position:absolute;top:2px;left:2px;width:3px;height:6px;border-radius:50%;background:#fffa}
 #lights i:nth-child(4n+1){color:#ff3b3b}#lights i:nth-child(4n+2){color:#ffd23f}#lights i:nth-child(4n+3){color:#3bff7a}#lights i:nth-child(4n){color:#4db8ff}
 #lights i:nth-child(3n){animation-delay:.5s}#lights i:nth-child(5n){animation-delay:1s}
 @keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
-h1{animation:glow 2.4s ease-in-out infinite alternate}
-@keyframes glow{from{text-shadow:0 0 8px #f5c54288,0 2px 12px #0008}to{text-shadow:0 0 26px #f5c542,0 0 54px #ff7a00aa}}
-.price{background:linear-gradient(110deg,#c1121f 30%,#ff6b6b 50%,#c1121f 70%);background-size:200% 100%;animation:sh 2.5s linear infinite}
+h1{background:linear-gradient(90deg,#b8860b,#ffd76a,#fff6c2,#ffd76a,#b8860b);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:brilho 4s linear infinite;filter:drop-shadow(0 0 14px #ffb70388)}
+@keyframes brilho{to{background-position:-250% 0}}
+.price{background:linear-gradient(110deg,#a60f1c 30%,#ff6b6b 50%,#a60f1c 70%);background-size:200% 100%;animation:sh 2.5s linear infinite;box-shadow:0 4px 18px #c1121f88}
 @keyframes sh{to{background-position:-200% 0}}
-.prize{transition:transform .2s}.prize:hover{transform:translateY(-6px) scale(1.03)}
-.n{transition:transform .12s,box-shadow .12s}
-.n:not(.r):not(.p):hover{transform:scale(1.18);box-shadow:0 0 12px #f5c542;position:relative;z-index:1}
+.prize{transition:transform .25s,box-shadow .25s}.prize:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 12px 30px #ffb70344}
+.n{transition:transform .12s,box-shadow .12s;box-shadow:inset 0 1px 0 #fff2}
+.n:not(.r):not(.p):hover{transform:scale(1.18);box-shadow:0 0 14px #f5c542;position:relative;z-index:1}
 #buy:not(:disabled){animation:bp 1.8s infinite}
 @keyframes bp{50%{box-shadow:0 0 0 9px #f5c54233}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <script>
 (()=>{
+ /* ===== MÍDIAS REAIS (preencha quando tiver os arquivos; vazio = não aparece) ===== */
+ const MIDIA={video:'',papaiNoel:'',presentes:''}; // ex.: video:'fundo.mp4', papaiNoel:'papai-noel.png', presentes:'presentes.png'
  const d=document,b=d.body,R=Math.random;
+ const h1=d.querySelector('h1');if(h1)h1.innerHTML=h1.innerHTML.replace(/(🎄|🎁)/g,'<span style="-webkit-text-fill-color:#fff">$1</span>');
  const L=d.createElement('div');L.id='lights';L.innerHTML='<i></i>'.repeat(innerWidth<700?14:36);b.appendChild(L);
- /* rena: cabeça para a direita */
- const rena=(x,y,dl,rudolph,col)=>`<g transform="translate(${x},${y})" fill="${col}"><g class="bob" style="animation-delay:${dl}s">
-  <rect class="pe a" x="70" y="48" width="5" height="40" rx="2.5"/><rect class="pe b" x="62" y="48" width="5" height="40" rx="2.5"/>
-  <rect class="pe b" x="30" y="48" width="5" height="40" rx="2.5"/><rect class="pe a" x="22" y="48" width="5" height="40" rx="2.5"/>
-  <ellipse cx="50" cy="44" rx="31" ry="15"/><path d="M72 40 L92 14 L103 19 L88 52Z"/><ellipse cx="106" cy="16" rx="11" ry="6" transform="rotate(22 106 16)"/>
-  <path d="M96 12 L90 4 L98 9Z"/><circle cx="20" cy="38" r="5"/>
-  <path d="M102 10 L98 -8 M98 -8 L90 -13 M98 -8 L102 -19 M107 8 L114 -9 M114 -9 L123 -13 M114 -9 L115 -20" stroke="${col}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-  ${rudolph?'<circle class="nariz" cx="116" cy="20" r="3.6" fill="#ff2a2a"/>':''}</g></g>`;
- const herd=(s,y,dl,sp,rud,col)=>`<g transform="translate(-300,${y}) scale(${s})"><g class="run" style="--d:${Math.round(2100/s)}px;--dl:${dl}s;animation-duration:${sp}s">`+
-   [rena(0,0,0,0,col),rena(135,6,.15,0,col),rena(270,0,.3,rud,col)].join('')+`</g></g>`;
- const pine=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M0 -70 L24 -26 H-24Z M0 -48 L30 2 H-30Z M0 -24 L36 34 H-36Z" fill="#071a14"/><path d="M0 -70 L24 -26 M0 -48 L30 2 M0 -24 L36 34" stroke="#bcd8ea" stroke-width="2" opacity=".35" fill="none"/></g>`;
- let st='';for(let i=0;i<80;i++)st+=`<circle class="st" cx="${R()*1600|0}" cy="${R()*430|0}" r="${.6+R()*1.4}" fill="#fff" style="animation-delay:${R()*3}s"/>`;
- let pn='';[[90,770,1.3],[210,790,.9],[430,760,1.1],[1120,765,1.2],[1290,790,.8],[1480,770,1.4],[1560,800,1]].forEach(a=>pn+=pine(...a));
- const c=d.createElement('div');c.id='cena';c.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d18"/><stop offset=".6" stop-color="#0c2a40"/><stop offset="1" stop-color="#1b4a63"/></linearGradient>
-  <radialGradient id="g2"><stop offset="0" stop-color="#fff6cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></radialGradient></defs>
-  <rect width="1600" height="900" fill="url(#g1)"/>${st}
-  <circle class="lua" cx="1290" cy="150" r="230" fill="url(#g2)"/><circle cx="1290" cy="150" r="58" fill="#fdf6d8"/><circle cx="1272" cy="136" r="10" fill="#ecdfae" opacity=".6"/><circle cx="1308" cy="168" r="7" fill="#ecdfae" opacity=".5"/>
-  <path d="M0 690 Q300 620 620 690 T1240 670 T1600 700 V900H0Z" fill="#26506b"/><path d="M0 690 Q300 620 620 690 T1240 670 T1600 700" stroke="#dcecf7" stroke-width="3" fill="none" opacity=".45"/>
-  ${herd(.5,640,-6,40,0,"#050c14")}
-  <path d="M0 765 Q400 700 820 760 T1600 740 V900H0Z" fill="#1a3d57"/><path d="M0 765 Q400 700 820 760 T1600 740" stroke="#dcecf7" stroke-width="3" fill="none" opacity=".5"/>
-  ${pn}
-  <path d="M0 850 Q500 805 1000 845 T1600 825 V900H0Z" fill="#12293d"/><path d="M0 850 Q500 805 1000 845 T1600 825" stroke="#e8f4fc" stroke-width="3" fill="none" opacity=".6"/></svg>`;
- b.insertBefore(c,b.firstChild);
- const v=d.createElement('div');v.id='voo';v.innerHTML=`<svg viewBox="0 0 1600 360" preserveAspectRatio="xMidYMin slice">${herd(1.1,110,0,20,1,'#ffe7a3')}</svg>`;b.appendChild(v);
+ if(MIDIA.video){const v=d.createElement('video');v.id='vbg';v.src=MIDIA.video;v.autoplay=v.muted=v.loop=v.playsInline=true;v.onerror=()=>v.remove();b.insertBefore(v,b.firstChild)}
+ const bk=d.createElement('div');bk.id='bk';const cores=['#ffb703','#ffd7a3','#ff3b3b','#3bff7a','#ffb703','#4db8ff'];
+ for(let i=0;i<(innerWidth<700?14:30);i++){const o=d.createElement('i'),s=40+R()*140,c=cores[i%6];
+  o.style.cssText=`left:${R()*100}%;top:${R()*100}%;width:${s}px;height:${s}px;background:radial-gradient(circle,${c}dd 0,${c}55 45%,transparent 70%);animation-duration:${14+R()*18}s,${3+R()*4}s;animation-delay:${-R()*20}s,${-R()*5}s`;bk.appendChild(o)}
+ b.insertBefore(bk,b.firstChild);
+ [['papaiNoel','papai'],['presentes','pres']].forEach(([k,id])=>{if(MIDIA[k]){const m=d.createElement('img');m.src=MIDIA[k];m.id=id;m.className='foto';m.onerror=()=>m.remove();b.appendChild(m)}});
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- /* neve em 3 camadas de profundidade + vento */
+ /* neve realista: flocos macios com profundidade de campo + vento + brilhos dourados */
+ const sp=(rgb)=>{const e=d.createElement('canvas');e.width=e.height=32;const g=e.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(.35,`rgba(${rgb},.65)`);r.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=r;g.fillRect(0,0,32,32);return e};
+ const neve=sp('255,255,255'),ouro=sp('255,214,120');
  const k=d.createElement('canvas');k.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3';b.appendChild(k);
  const x=k.getContext('2d');let W,H;const rs=()=>{W=k.width=innerWidth;H=k.height=innerHeight};rs();addEventListener('resize',rs);
- const m=innerWidth<700?.5:1,F=[];
- [[70,.8,1.6,.5,.4],[45,1.6,2.8,1,.65],[14,3.4,5.2,1.9,.9]].forEach(([n,r0,r1,v,a],z)=>{for(let i=0;i<n*m;i++)F.push({x:R()*W,y:R()*H,r:r0+R()*(r1-r0),v:v*(.7+R()*.6),a:R()*6.28,al:a,z})});
- let t=0;(function f(){t+=.01;const wind=Math.sin(t*.7)*.8+.3;x.clearRect(0,0,W,H);
-  for(const s of F){s.y+=s.v;s.a+=.012;s.x+=Math.sin(s.a)*.5+wind*(.4+s.z*.5);if(s.y>H+8){s.y=-8;s.x=R()*W}if(s.x>W+8)s.x=-8;if(s.x<-8)s.x=W+8;
-   x.globalAlpha=s.al;x.fillStyle='#fff';x.shadowBlur=s.z===2?7:0;x.shadowColor='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
-  requestAnimationFrame(f)})();
+ const m=innerWidth<700?.5:1,F=[],G=[];
+ [[90,2,4,.5,.55],[50,4,7,1.1,.75],[12,12,26,2.2,.3]].forEach(([n,r0,r1,v,a],z)=>{for(let i=0;i<n*m;i++)F.push({x:R()*W,y:R()*H,r:r0+R()*(r1-r0),v:v*(.7+R()*.6),a:R()*6.28,al:a,z})});
+ for(let i=0;i<28*m;i++)G.push({x:R()*W,y:R()*H,r:8+R()*16,f:.8+R()*2,p:R()*6.28});
+ let t=0;(function f(){t+=.01;const w=Math.sin(t*.7)*.9+.35;x.clearRect(0,0,W,H);
+  for(const s of F){s.y+=s.v;s.a+=.012;s.x+=Math.sin(s.a)*.5+w*(.4+s.z*.6);if(s.y>H+30){s.y=-30;s.x=R()*W}if(s.x>W+30)s.x=-30;if(s.x<-30)s.x=W+30;
+   x.globalAlpha=s.al;x.drawImage(neve,s.x-s.r,s.y-s.r,s.r*2,s.r*2)}
+  x.globalCompositeOperation='lighter';
+  for(const g of G){x.globalAlpha=Math.max(0,Math.sin(t*g.f*6+g.p))*.7;x.drawImage(ouro,g.x-g.r,g.y-g.r,g.r*2,g.r*2)}
+  x.globalCompositeOperation='source-over';requestAnimationFrame(f)})();
 })();
 </script>
