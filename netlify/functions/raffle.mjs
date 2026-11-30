@@ -59,7 +59,11 @@ export default async (req) => {
       info = { ns, name, phone };
       return { ok: true, ...pub(st) };
     });
-    if (out.ok && b.action === "extend" && info.ns.length) await notify(`✅ "JÁ PAGUEI" — confira o Pix no app do banco\nNome: ${info.name}\nTelefone: ${info.phone}\nNúmeros: ${fmt(info.ns)}\nTotal: R$ ${(info.ns.length * 10).toFixed(2).replace(".", ",")}`);
+    if (out.ok && b.action === "extend") {
+      const had = info.ns.length > 0, ns = had ? info.ns : nums;
+      const name = had ? info.name : String(b.name || "").slice(0, 80), phone = had ? info.phone : String(b.phone || "").slice(0, 30);
+      if (ns.length) await notify(`✅ "JÁ PAGUEI" — confira o Pix no app do banco\nNome: ${name}\nTelefone: ${phone}\nNúmeros: ${fmt(ns)}\nTotal: R$ ${(ns.length * 10).toFixed(2).replace(".", ",")}${had ? "" : "\n⚠️ A reserva já tinha expirado: confira se os números ainda estão livres."}`);
+    }
     return json(out, out.error ? 503 : 200);
   }
   if (b.action === "admin_set") {
