@@ -2,7 +2,18 @@ import { getStore } from "@netlify/blobs";
 const KEY = "state", TOTAL = 2500, HOLD = 15 * 60 * 1000, CLAIM = 48 * 3600 * 1000;
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const clean = (st, now) => { for (const [n, i] of Object.entries(st.n)) if (i.s === "r" && i.e < now) delete st.n[n]; };
-const pub = (st) => { const r = [], p = []; for (const [n, i] of Object.entries(st.n)) (i.s === "p" ? p : r).push(+n); return { r, p }; };
+const first = (n) => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+// Públicos: números reservados/pagos e o ranking (só primeiro nome + quantidade de números PAGOS).
+const pub = (st) => {
+  const r = [], p = [], by = {};
+  for (const [n, i] of Object.entries(st.n)) {
+    if (i.s === "p") {
+      p.push(+n);
+      if (i.name) { const k = String(i.phone || "").replace(/\D/g, "") || String(i.name).toLowerCase(); (by[k] ||= { n: first(i.name), q: 0 }).q++; }
+    } else r.push(+n);
+  }
+  return { r, p, top: Object.values(by).sort((a, b) => b.q - a.q).slice(0, 5) };
+};
 async function notify(text) {
   const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
   if (!t || !c) return;
@@ -54,7 +65,7 @@ export default async (req) => {
       const ns = []; let name = "", phone = "";
       for (const [n, i] of Object.entries(st.n)) if (i.o === oid && i.s === "r") {
         ns.push(+n); name = i.name; phone = i.phone;
-        if (b.action === "cancel") delete st.n[n]; else i.e = now + CLAIM;
+        if (b.action === "cancel") delete st.n[n]; else { i.e = now + CLAIM; i.c = 1; }
       }
       info = { ns, name, phone };
       return { ok: true, ...pub(st) };
@@ -66,10 +77,24 @@ export default async (req) => {
     }
     return json(out, out.error ? 503 : 200);
   }
-  if (b.action === "admin_set") {
+  if (b.action === "admin_list" || b.action === "admin_set") {
     const pw = process.env.ADMIN_PASSWORD;
     if (!pw) return json({ error: "Defina ADMIN_PASSWORD no Netlify." }, 403);
     if (req.headers.get("x-admin-password") !== pw) return json({ error: "Senha incorreta." }, 401);
+  }
+  if (b.action === "admin_list") {
+    const st = (await store.get(KEY, { type: "json", consistency: "strong" })) || { n: {} };
+    clean(st, now);
+    const by = {};
+    for (const [n, i] of Object.entries(st.n)) if (i.s === "r") {
+      const o = (by[i.o] ||= { o: i.o, name: i.name, phone: i.phone, nums: [], claimed: !!i.c, exp: i.e });
+      o.nums.push(+n);
+    }
+    const orders = Object.values(by).map((o) => ({ ...o, nums: o.nums.sort((x, y) => x - y) })).sort((a, b) => (b.claimed - a.claimed) || (a.exp - b.exp));
+    const paid = Object.values(st.n).filter((i) => i.s === "p").length;
+    return json({ ok: true, orders, paid, ...pub(st) });
+  }
+  if (b.action === "admin_set") {
     const out = await mutate(store, (st) => {
       for (const n of nums) { if (b.status === "free") delete st.n[n]; else st.n[n] = { ...(st.n[n] || {}), s: "p" }; if (st.n[n]) delete st.n[n].e; }
       return { ok: true, ...pub(st) };
