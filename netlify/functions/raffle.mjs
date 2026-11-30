@@ -1,7 +1,16 @@
 import { getStore } from "@netlify/blobs";
-const KEY = "state", TOTAL = 2500, HOLD = 15 * 60 * 1000, CLAIM = 48 * 3600 * 1000;
+const KEY = "state", TOTAL = 2500, HOLD = 15 * 60 * 1000, CLAIM = 48 * 3600 * 1000, HIST = 7 * 24 * 3600 * 1000;
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const clean = (st, now) => { for (const [n, i] of Object.entries(st.n)) if (i.s === "r" && i.e < now) delete st.n[n]; };
+// Reservas que expiram saem da grade, mas ficam 7 dias no histórico (st.h) para o organizador conferir Pix que caiu sem o "Já paguei".
+const clean = (st, now) => {
+  st.h ||= []; const ex = {};
+  for (const [n, i] of Object.entries(st.n)) if (i.s === "r" && i.e < now) {
+    (ex[i.o] ||= { o: i.o, name: i.name, phone: i.phone, nums: [], t: i.t || i.e - HOLD, c: !!i.c }).nums.push(+n);
+    delete st.n[n];
+  }
+  for (const o of Object.values(ex)) { o.nums.sort((a, b) => a - b); st.h = st.h.filter((x) => x.o !== o.o); st.h.unshift(o); }
+  st.h = st.h.filter((x) => x.t > now - HIST).slice(0, 300);
+};
 const first = (n) => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
 // Públicos: números reservados/pagos e o ranking (só primeiro nome + quantidade de números PAGOS).
 const pub = (st) => {
@@ -52,7 +61,7 @@ export default async (req) => {
       clean(st, now);
       const c = nums.filter((n) => st.n[n]);
       if (c.length) return { noWrite: true, error: "conflict", conflicts: c, ...pub(st) };
-      for (const n of nums) st.n[n] = { s: "r", o: oid, name, phone, e: now + HOLD };
+      for (const n of nums) st.n[n] = { s: "r", o: oid, name, phone, t: now, e: now + HOLD };
       return { ok: true, ...pub(st) };
     });
     if (out.ok) await notify(`🎄 NOVO PEDIDO (Pix gerado)\nNome: ${name}\nTelefone: ${phone}\nNúmeros: ${fmt(nums)}\nTotal: R$ ${(nums.length * 10).toFixed(2).replace(".", ",")}`);
@@ -92,14 +101,23 @@ export default async (req) => {
     }
     const orders = Object.values(by).map((o) => ({ ...o, nums: o.nums.sort((x, y) => x - y) })).sort((a, b) => (b.claimed - a.claimed) || (a.exp - b.exp));
     const paid = Object.values(st.n).filter((i) => i.s === "p").length;
-    return json({ ok: true, orders, paid, ...pub(st) });
+    const hist = (st.h || []).map((o) => ({ ...o, taken: o.nums.filter((n) => st.n[n]) }));
+    return json({ ok: true, orders, hist, paid, ...pub(st) });
   }
   if (b.action === "admin_set") {
     const out = await mutate(store, (st) => {
-      for (const n of nums) { if (b.status === "free") delete st.n[n]; else st.n[n] = { ...(st.n[n] || {}), s: "p" }; if (st.n[n]) delete st.n[n].e; }
+      st.h ||= [];
+      if (b.status === "dismiss") { st.h = st.h.filter((x) => x.o !== oid); return { ok: true, ...pub(st) }; }
+      if (b.status !== "free" && oid) {
+        const taken = nums.filter((n) => st.n[n] && st.n[n].o !== oid);
+        if (taken.length) return { noWrite: true, error: "taken", taken, ...pub(st) };
+      }
+      const who = b.name ? { o: oid, name: String(b.name).slice(0, 80), phone: String(b.phone || "").slice(0, 30) } : {};
+      for (const n of nums) { if (b.status === "free") delete st.n[n]; else st.n[n] = { ...(st.n[n] || {}), s: "p", ...who }; if (st.n[n]) delete st.n[n].e; }
+      if (oid && b.status !== "free") st.h = st.h.filter((x) => x.o !== oid);
       return { ok: true, ...pub(st) };
     });
-    return json(out, out.error ? 503 : 200);
+    return json(out, out.error === "taken" ? 409 : out.error ? 503 : 200);
   }
   return json({ error: "ação inválida" }, 400);
 };
