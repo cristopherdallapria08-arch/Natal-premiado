@@ -103,10 +103,9 @@ setInterval(load,8000);document.addEventListener('visibilitychange',()=>{if(!doc
 const d=document,R=Math.random,C=['#ff4d4d','#ffd23f','#41d97a','#4db8ff','#ff82d8'];
 
 const css=`
-html{overflow-x:hidden}
 #vbg{filter:saturate(1.1) brightness(.75)}
 #xmRoot{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:2;overflow:hidden}
-.xt{position:absolute;bottom:0;display:none;width:min(320px,calc((100vw - 1040px)/2));height:auto;transform-origin:50% 100%;will-change:transform}
+.xt{position:absolute;bottom:0;display:none;width:min(320px,calc((100vw - 1040px)/2));height:auto;filter:drop-shadow(0 0 26px rgba(0,0,0,.55));transform-origin:50% 100%}
 @media(min-width:1300px){.xt{display:block}}
 #xmL{left:0;animation:xsw 7s ease-in-out infinite alternate!important}
 #xmR{right:0;animation:xswr 7s ease-in-out infinite alternate!important}
@@ -117,9 +116,10 @@ html{overflow-x:hidden}
 .xp{animation:xtg 2.4s ease-in-out infinite alternate!important}
 @keyframes xtw{from{opacity:.3}to{opacity:1}}
 @keyframes xtg{from{opacity:.08}to{opacity:.4}}
-.xs{position:absolute;top:7vh;left:0;width:clamp(220px,26vw,420px);display:none;will-change:transform}
-.xs svg{display:block;width:100%;overflow:visible;animation:xbob 2.4s ease-in-out infinite alternate!important}
-.xs:before{content:"";position:absolute;right:97%;top:58%;width:75%;height:8px;border-radius:8px;background:linear-gradient(to left,rgba(255,214,120,.85),rgba(255,214,120,0))}
+.xs{position:absolute;top:7vh;left:0;width:clamp(220px,26vw,420px);transform:translateX(-120%);animation:xfly 40s linear infinite!important;will-change:transform}
+.xs svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));animation:xbob 2.4s ease-in-out infinite alternate!important}
+.xs:before{content:"";position:absolute;right:97%;top:58%;width:75%;height:7px;border-radius:7px;background:linear-gradient(to left,rgba(255,214,120,.85),rgba(255,214,120,0));filter:blur(3px)}
+@keyframes xfly{0%{transform:translateX(-120%)}38%,100%{transform:translateX(calc(100vw + 30px))}}
 @keyframes xbob{from{transform:translateY(-8px) rotate(-1.5deg)}to{transform:translateY(8px) rotate(1.5deg)}}
 .xd line{stroke:#6e4526;stroke-width:5;stroke-linecap:round}
 .xl{transform-box:fill-box;transform-origin:50% 0}
@@ -127,7 +127,8 @@ html{overflow-x:hidden}
 .xl.b{animation:xgb .45s ease-in-out infinite alternate!important}
 @keyframes xga{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 @keyframes xgb{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
-.xf{position:absolute;top:0;opacity:.92;animation:xfall var(--du,20s) linear var(--dd,0s) infinite!important;will-change:transform}
+.xn{filter:drop-shadow(0 0 6px #ff3030)}
+.xf{position:absolute;top:0;opacity:.92;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));animation:xfall var(--du,20s) linear var(--dd,0s) infinite!important;will-change:transform}
 .xf svg{display:block;width:100%}
 @keyframes xfall{from{transform:translate3d(0,-14vh,0) rotate(0)}to{transform:translate3d(var(--dx),114vh,0) rotate(var(--r))}}
 `;
@@ -167,7 +168,7 @@ const deer=(x,y,lead)=>`<g class="xd" transform="translate(${x} ${y})">
 <ellipse rx="30" ry="13" fill="#8a5a33"/><ellipse cx="6" cy="4" rx="20" ry="8" fill="#a8744a"/>
 <path d="M20-6L38-26L48-20L30 4Z" fill="#8a5a33"/>
 <ellipse cx="46" cy="-24" rx="12" ry="8" fill="#8a5a33" transform="rotate(25 46 -24)"/>
-${lead?'<circle cx="57" cy="-19" r="9" fill="#ff2d2d" opacity=".35"/>':''}<circle cx="57" cy="-19" r="3.6" fill="${lead?'#ff2d2d':'#3b2a1a'}"/>
+<circle cx="57" cy="-19" r="3.6" fill="${lead?'#ff2d2d':'#3b2a1a'}"${lead?' class="xn"':''}/>
 <circle cx="48" cy="-27" r="1.8" fill="#fff"/>
 <path d="M44-31L40-48M40-48L33-52M40-48L42-58M49-32L53-50M53-50L60-53M53-50L53-60" stroke="#d9b382" stroke-width="2.6" fill="none" stroke-linecap="round"/>
 <circle cx="-31" cy="-4" r="4.5" fill="#fff"/></g>`;
@@ -190,7 +191,7 @@ const gifts=root=>{
   for(let i=0;i<n;i++){
     const g=d.createElement('div'),c=cols[i%cols.length],s=26+R()*18;
     g.className='xf';
-    g.style.cssText=`left:${4+R()*80}%;width:${s}px;--du:${(16+R()*12).toFixed(1)}s;--dd:${(-R()*24).toFixed(1)}s;--dx:${((R()*2-1)*Math.min(80,innerWidth*.04))|0}px;--r:${(R()<.5?-1:1)*((180+R()*180)|0)}deg`;
+    g.style.cssText=`left:${5+R()*90}%;width:${s}px;--du:${(16+R()*12).toFixed(1)}s;--dd:${(-R()*24).toFixed(1)}s;--dx:${(R()*160-80)|0}px;--r:${(R()<.5?-1:1)*((180+R()*180)|0)}deg`;
     g.innerHTML=`<svg viewBox="0 0 40 40"><rect x="4" y="16" width="32" height="22" rx="3" fill="${c}"/><rect x="2" y="10" width="36" height="8" rx="2" fill="${c}" style="filter:brightness(1.25)"/><rect x="17" y="10" width="6" height="28" fill="#ffd23f"/><path d="M20 10C8-2 6 10 20 10C32-2 32 10 20 10Z" fill="#ffd23f"/></svg>`;
     root.appendChild(g);
   }
@@ -235,17 +236,6 @@ const snow=()=>{
   requestAnimationFrame(f);
 };
 
-const fly=()=>{
-  const s=d.querySelector('.xs');
-  if(!s||!s.animate)return;
-  const go=()=>{
-    s.style.display='block';
-    const a=s.animate([{transform:'translateX(-125%)'},{transform:'translateX(calc(100vw + 125%))'}],{duration:Math.max(8000,(innerWidth+500)*6),easing:'linear'});
-    a.onfinish=()=>{s.style.display='none';setTimeout(go,26000)};
-  };
-  setTimeout(go,1500);
-};
-
 const start=()=>{
   if(d.getElementById('xmRoot'))return;
   ['treno','arvE','arvD'].forEach(i=>{const e=d.getElementById(i);if(e)e.remove()});
@@ -256,7 +246,6 @@ const start=()=>{
   d.body.appendChild(root);
   try{gifts(root)}catch(e){}
   try{snow()}catch(e){}
-  try{fly()}catch(e){}
 };
 const safe=()=>{try{start()}catch(e){console.warn('natal-decor:',e)}};
 d.readyState==='loading'?d.addEventListener('DOMContentLoaded',safe):safe();
