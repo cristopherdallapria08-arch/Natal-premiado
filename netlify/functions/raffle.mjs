@@ -12,16 +12,43 @@ const clean = (st, now) => {
   st.h = st.h.filter((x) => x.t > now - HIST).slice(0, 300);
 };
 const first = (n) => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+// Agrupa os números por comprador. O mesmo comprador é reconhecido pelo telefone (ignorando máscara e o "55")
+// ou, quando não há telefone, pelo nome (ignorando maiúsculas, acentos e espaços extras).
+const nph = (p) => { let d = String(p || "").replace(/\D/g, ""); if (d.length >= 12 && d.startsWith("55")) d = d.slice(2); return d; };
+const nnm = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function buyers(st) {
+  const gs = [], byPh = new Map(), byNm = new Map(), orphans = [];
+  const ents = Object.entries(st.n).map(([n, i]) => [+n, i]).sort((x, y) => x[0] - y[0]);
+  const mk = () => { const g = { name: "", phone: "", paid: [], pend: [] }; gs.push(g); return g; };
+  const add = (g, n, i) => {
+    (i.s === "p" ? g.paid : g.pend).push(n);
+    const nm = String(i.name || "").trim();
+    if (nm.length > g.name.length) g.name = nm;
+    if (!g.phone && i.phone) g.phone = String(i.phone);
+  };
+  for (const [n, i] of ents) {
+    const ph = nph(i.phone); if (ph.length < 8) continue;
+    let g = byPh.get(ph); if (!g) { g = mk(); byPh.set(ph, g); }
+    add(g, n, i);
+    const k = nnm(i.name); if (k) byNm.set(k, g);
+  }
+  for (const [n, i] of ents) {
+    if (nph(i.phone).length >= 8) continue;
+    const k = nnm(i.name);
+    if (!k) { if (i.s === "p") orphans.push(n); continue; }
+    let g = byNm.get(k); if (!g) { g = mk(); byNm.set(k, g); }
+    add(g, n, i);
+  }
+  return { groups: gs, orphans };
+}
 // Públicos: números reservados/pagos e o ranking (só primeiro nome + quantidade de números PAGOS).
 const pub = (st) => {
-  const r = [], p = [], by = {};
-  for (const [n, i] of Object.entries(st.n)) {
-    if (i.s === "p") {
-      p.push(+n);
-      if (i.name) { const k = String(i.phone || "").replace(/\D/g, "") || String(i.name).toLowerCase(); (by[k] ||= { n: first(i.name), q: 0 }).q++; }
-    } else r.push(+n);
-  }
-  return { r, p, top: Object.values(by).sort((a, b) => b.q - a.q).slice(0, 5) };
+  const r = [], p = [];
+  for (const [n, i] of Object.entries(st.n)) (i.s === "p" ? p : r).push(+n);
+  const top = buyers(st).groups.filter((g) => g.paid.length)
+    .map((g) => ({ n: first(g.name) || "Comprador", q: g.paid.length }))
+    .sort((x, y) => y.q - x.q).slice(0, 5);
+  return { r, p, top };
 };
 async function notify(text) {
   const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
@@ -86,7 +113,7 @@ export default async (req) => {
     }
     return json(out, out.error ? 503 : 200);
   }
-  if (b.action === "admin_list" || b.action === "admin_set") {
+  if (b.action === "admin_list" || b.action === "admin_set" || b.action === "admin_assign") {
     const pw = process.env.ADMIN_PASSWORD;
     if (!pw) return json({ error: "Defina ADMIN_PASSWORD no Netlify." }, 403);
     if (req.headers.get("x-admin-password") !== pw) return json({ error: "Senha incorreta." }, 401);
@@ -102,7 +129,11 @@ export default async (req) => {
     const orders = Object.values(by).map((o) => ({ ...o, nums: o.nums.sort((x, y) => x - y) })).sort((a, b) => (b.claimed - a.claimed) || (a.exp - b.exp));
     const paid = Object.values(st.n).filter((i) => i.s === "p").length;
     const hist = (st.h || []).map((o) => ({ ...o, taken: o.nums.filter((n) => st.n[n]) }));
-    return json({ ok: true, orders, hist, paid, ...pub(st) });
+    const { groups, orphans } = buyers(st);
+    const bs = groups.sort((x, y) => y.paid.length - x.paid.length || y.pend.length - x.pend.length || x.name.localeCompare(y.name, "pt-BR"));
+    const who = {};
+    for (const [n, i] of Object.entries(st.n)) who[n] = [i.name || "", i.phone || "", i.s];
+    return json({ ok: true, orders, hist, paid, buyers: bs, orphans, who, ...pub(st) });
   }
   if (b.action === "admin_set") {
     const out = await mutate(store, (st) => {
@@ -118,6 +149,18 @@ export default async (req) => {
       return { ok: true, ...pub(st) };
     });
     return json(out, out.error === "taken" ? 409 : out.error ? 503 : 200);
+  }
+  if (b.action === "admin_assign") {
+    const name = String(b.name || "").trim().slice(0, 80), phone = String(b.phone || "").trim().slice(0, 30);
+    if (!name || !nums.length) return json({ error: "Informe o nome e ao menos um número." }, 400);
+    const out = await mutate(store, (st) => {
+      clean(st, now);
+      const rs = nums.filter((n) => st.n[n] && st.n[n].s === "r");
+      if (rs.length) return { noWrite: true, error: "reserved", reserved: rs, ...pub(st) };
+      for (const n of nums) { const c = st.n[n] || {}; st.n[n] = { ...c, s: "p", o: c.o || "adm-" + now, name, phone }; delete st.n[n].e; }
+      return { ok: true, ...pub(st) };
+    });
+    return json(out, out.error === "reserved" ? 409 : out.error ? 503 : 200);
   }
   return json({ error: "ação inválida" }, 400);
 };
